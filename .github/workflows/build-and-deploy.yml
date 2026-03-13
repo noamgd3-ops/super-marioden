@@ -1,0 +1,286 @@
+# ┌─────────────────────────────────────────────────────────────┐
+# │  Super Marioden — CI/CD Pipeline                           │
+# │                                                            │
+# │  Triggers:                                                 │
+# │    push to main       → build all platforms (test)         │
+# │    push tag v*        → build + deploy everywhere          │
+# │    workflow_dispatch  → manual trigger                     │
+# │                                                            │
+# │  Deploys to:                                               │
+# │    • GitHub Releases    (all binaries)                     │
+# │    • Itch.io            (via Butler)                       │
+# │    • Google Play        (via Fastlane, internal track)     │
+# │    • Microsoft Store    (via msstore-cli, .msix)           │
+# └─────────────────────────────────────────────────────────────┘
+
+name: "Build & Deploy Super Marioden"
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.3"
+  GAME_NAME: "SuperMarioden"
+
+jobs:
+  # ─────────────────────────────────────────────────────────────
+  # JOB 1: BUILD — 4 platforms in parallel via matrix
+  # ─────────────────────────────────────────────────────────────
+  build:
+    name: "Build · ${{ matrix.platform }}"
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: "Windows Desktop"
+            runner: ubuntu-latest
+            artifact: windows
+            export_name: "SuperMarioden.exe"
+          - platform: "Linux"
+            runner: ubuntu-latest
+            artifact: linux
+            export_name: "SuperMarioden.x86_64"
+          - platform: "macOS"
+            runner: macos-latest
+            artifact: macos
+            export_name: "SuperMarioden.dmg"
+          - platform: "Android"
+            runner: ubuntu-latest
+            artifact: android
+            export_name: "SuperMarioden.aab"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      # Decode Android keystore for signed builds
+      - name: Setup Android keystore
+        if: matrix.platform == 'Android' && env.ANDROID_KEYSTORE_BASE64 != ''
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > super-marioden.keystore
+          # Patch export_presets.cfg with signing credentials
+          sed -i "s|keystore/release=.*|keystore/release=\"$(pwd)/super-marioden.keystore\"|" export_presets.cfg
+          sed -i "s|keystore/release_password=.*|keystore/release_password=\"$ANDROID_KEYSTORE_PASSWORD\"|" export_presets.cfg
+
+      - name: Export with Godot
+        id: export
+        uses: firebelley/godot-export@v6
+        with:
+          godot_executable_download_url: >-
+            https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION }}-stable/Godot_v${{ env.GODOT_VERSION }}-stable_linux.x86_64.zip
+          godot_export_templates_download_url: >-
+            https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION }}-stable/Godot_v${{ env.GODOT_VERSION }}-stable_export_templates.tpz
+          relative_project_path: "."
+          export_preset: "${{ matrix.platform }}"
+          archive_output: true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: "${{ env.GAME_NAME }}-${{ matrix.artifact }}"
+          path: ${{ steps.export.outputs.archive_directory }}/*
+          retention-days: 30
+
+  # ─────────────────────────────────────────────────────────────
+  # JOB 2: PACKAGE MSIX — takes Windows .exe → .msix
+  # ─────────────────────────────────────────────────────────────
+  package-msix:
+    name: "Package · MSIX"
+    needs: build
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: "${{ env.GAME_NAME }}-windows"
+          path: exports/windows/
+
+      # Extract version from tag (v0.1.0 → 0.1.0.0) or default
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          $ref = "${{ github.ref_name }}"
+          if ($ref -match '^v?(\d+\.\d+\.\d+)') {
+            $ver = "$($Matches[1]).0"
+          } else {
+            $ver = "0.0.0.0"
+          }
+          echo "MSIX_VERSION=$ver" >> $env:GITHUB_OUTPUT
+          Write-Host "MSIX version: $ver"
+
+      # Build the .msix package
+      - name: Build MSIX
+        shell: pwsh
+        run: |
+          pwsh msix/build-msix.ps1 -Version "${{ steps.version.outputs.MSIX_VERSION }}"
+
+      - name: Upload MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: "${{ env.GAME_NAME }}-msix"
+          path: exports/msix/*.msix
+          retention-days: 30
+
+  # ─────────────────────────────────────────────────────────────
+  # JOB 3: DEPLOY TO MICROSOFT STORE — via msstore-cli
+  # ─────────────────────────────────────────────────────────────
+  deploy-msstore:
+    name: "Deploy · Microsoft Store"
+    needs: package-msix
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+
+    steps:
+      - name: Download MSIX artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: "${{ env.GAME_NAME }}-msix"
+          path: artifacts/msix/
+
+      # Install the official Microsoft Store CLI
+      - name: Install msstore-cli
+        shell: pwsh
+        run: |
+          winget install "Microsoft Store Developer CLI" --accept-source-agreements --accept-package-agreements 2>$null
+          # Fallback: install via .NET tool if winget unavailable
+          if ($LASTEXITCODE -ne 0) {
+            dotnet tool install -g MSStore.CLI
+          }
+
+      # Configure auth from secrets (non-interactive)
+      - name: Configure msstore credentials
+        shell: pwsh
+        env:
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: |
+          msstore reconfigure `
+            --tenantId "$env:MSSTORE_TENANT_ID" `
+            --clientId "$env:MSSTORE_CLIENT_ID" `
+            --clientSecret "$env:MSSTORE_CLIENT_SECRET"
+
+      # Submit to Store
+      - name: Publish to Microsoft Store
+        shell: pwsh
+        env:
+          MSSTORE_APP_ID: ${{ vars.MSSTORE_APP_ID }}
+        run: |
+          $msix = Get-ChildItem "artifacts/msix/*.msix" | Select-Object -First 1
+          Write-Host "Submitting $($msix.Name) to Microsoft Store..."
+          msstore publish -i $msix.FullName -id "$env:MSSTORE_APP_ID"
+          Write-Host "Submission complete — check Partner Center for certification status."
+
+  # ─────────────────────────────────────────────────────────────
+  # JOB 4: DEPLOY TO ITCH.IO — via Butler
+  # ─────────────────────────────────────────────────────────────
+  deploy-itch:
+    name: "Deploy · Itch.io"
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+
+      - name: Install Butler CLI
+        run: |
+          curl -L -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip butler.zip -d butler-bin
+          chmod +x butler-bin/butler
+          echo "$PWD/butler-bin" >> $GITHUB_PATH
+          butler-bin/butler version
+
+      - name: Push all channels to Itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_USER }}/${{ vars.ITCH_GAME }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          butler push "artifacts/${{ env.GAME_NAME }}-windows/" "$ITCH_TARGET:windows" --userversion "$VERSION"
+          butler push "artifacts/${{ env.GAME_NAME }}-linux/"   "$ITCH_TARGET:linux"   --userversion "$VERSION"
+          butler push "artifacts/${{ env.GAME_NAME }}-macos/"   "$ITCH_TARGET:macos"   --userversion "$VERSION"
+          butler push "artifacts/${{ env.GAME_NAME }}-android/" "$ITCH_TARGET:android" --userversion "$VERSION"
+          butler status "$ITCH_TARGET"
+
+  # ─────────────────────────────────────────────────────────────
+  # JOB 5: DEPLOY TO GOOGLE PLAY — via Fastlane
+  # ─────────────────────────────────────────────────────────────
+  deploy-google-play:
+    name: "Deploy · Google Play"
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (Fastlane config)
+        uses: actions/checkout@v4
+
+      - name: Download Android build
+        uses: actions/download-artifact@v4
+        with:
+          name: "${{ env.GAME_NAME }}-android"
+          path: artifacts/android/
+
+      - name: Setup Ruby + Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+
+      - name: Install Fastlane
+        run: gem install fastlane -N
+
+      - name: Deploy to internal track
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: fastlane android deploy
+        working-directory: fastlane/
+
+  # ─────────────────────────────────────────────────────────────
+  # JOB 6: GITHUB RELEASE — attach ALL binaries including MSIX
+  # ─────────────────────────────────────────────────────────────
+  github-release:
+    name: "Deploy · GitHub Release"
+    needs: [build, package-msix]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+
+      - name: Create GitHub Release with binaries
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Super Marioden ${{ github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            artifacts/${{ env.GAME_NAME }}-windows/*
+            artifacts/${{ env.GAME_NAME }}-linux/*
+            artifacts/${{ env.GAME_NAME }}-macos/*
+            artifacts/${{ env.GAME_NAME }}-android/*
+            artifacts/${{ env.GAME_NAME }}-msix/*

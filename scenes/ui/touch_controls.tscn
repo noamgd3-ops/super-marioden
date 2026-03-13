@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3 uid="uid://marioden_touch"]
+
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_script"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_script")
+
+[node name="LeftButton" type="TouchScreenButton" parent="."]
+position = Vector2(20, 200)
+shape = SubResource("RectangleShape2D_left")
+action = "move_left"
+visibility_mode = 1
+
+[node name="LeftLabel" type="Label" parent="LeftButton"]
+offset_right = 50.0
+offset_bottom = 50.0
+text = "<"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightButton" type="TouchScreenButton" parent="."]
+position = Vector2(80, 200)
+shape = SubResource("RectangleShape2D_right")
+action = "move_right"
+visibility_mode = 1
+
+[node name="RightLabel" type="Label" parent="RightButton"]
+offset_right = 50.0
+offset_bottom = 50.0
+text = ">"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="JumpButton" type="TouchScreenButton" parent="."]
+position = Vector2(400, 190)
+shape = SubResource("RectangleShape2D_jump")
+action = "jump"
+visibility_mode = 1
+
+[node name="JumpLabel" type="Label" parent="JumpButton"]
+offset_right = 60.0
+offset_bottom = 60.0
+text = "^"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_left"]
+size = Vector2(50, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right"]
+size = Vector2(50, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jump"]
+size = Vector2(60, 60)

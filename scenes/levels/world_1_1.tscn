@@ -1,0 +1,264 @@
+[gd_scene load_steps=8 format=3 uid="uid://marioden_w1_1"]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/goomba.tscn" id="2_goomba"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/koopa.tscn" id="3_koopa"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/coin.tscn" id="4_coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="6_touch"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/grass_top.png" id="7_grass"]
+
+[sub_resource type="RectangleShape2D" id="ground_main"]
+size = Vector2(3000, 32)
+
+[sub_resource type="RectangleShape2D" id="platform_small"]
+size = Vector2(192, 16)
+
+[sub_resource type="RectangleShape2D" id="platform_med"]
+size = Vector2(256, 16)
+
+[sub_resource type="RectangleShape2D" id="gap_ground_left"]
+size = Vector2(600, 32)
+
+[sub_resource type="RectangleShape2D" id="gap_ground_right"]
+size = Vector2(1200, 32)
+
+[sub_resource type="RectangleShape2D" id="killzone_shape"]
+size = Vector2(6000, 40)
+
+[node name="World_1_1" type="Node2D"]
+
+[node name="Sky" type="ColorRect" parent="."]
+offset_right = 6000.0
+offset_bottom = 270.0
+color = Color(0.388, 0.584, 0.929, 1)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(80, 200)
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="TouchControls" parent="." instance=ExtResource("6_touch")]
+
+[node name="Ground1" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="Ground1Shape" type="CollisionShape2D" parent="Ground1"]
+position = Vector2(1500, 254)
+shape = SubResource("ground_main")
+
+[node name="Ground1Sprite" type="ColorRect" parent="Ground1"]
+offset_left = 0.0
+offset_top = 238.0
+offset_right = 3000.0
+offset_bottom = 270.0
+color = Color(0.55, 0.27, 0.07, 1)
+
+[node name="GrassLine" type="ColorRect" parent="Ground1"]
+offset_left = 0.0
+offset_top = 234.0
+offset_right = 3000.0
+offset_bottom = 240.0
+color = Color(0.35, 0.7, 0.25, 1)
+
+[node name="Ground2" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="Ground2Shape" type="CollisionShape2D" parent="Ground2"]
+position = Vector2(3400, 254)
+shape = SubResource("gap_ground_left")
+
+[node name="Ground2Sprite" type="ColorRect" parent="Ground2"]
+offset_left = 3100.0
+offset_top = 238.0
+offset_right = 3700.0
+offset_bottom = 270.0
+color = Color(0.55, 0.27, 0.07, 1)
+
+[node name="GrassLine2" type="ColorRect" parent="Ground2"]
+offset_left = 3100.0
+offset_top = 234.0
+offset_right = 3700.0
+offset_bottom = 240.0
+color = Color(0.35, 0.7, 0.25, 1)
+
+[node name="Ground3" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="Ground3Shape" type="CollisionShape2D" parent="Ground3"]
+position = Vector2(4400, 254)
+shape = SubResource("gap_ground_right")
+
+[node name="Ground3Sprite" type="ColorRect" parent="Ground3"]
+offset_left = 3800.0
+offset_top = 238.0
+offset_right = 5000.0
+offset_bottom = 270.0
+color = Color(0.55, 0.27, 0.07, 1)
+
+[node name="GrassLine3" type="ColorRect" parent="Ground3"]
+offset_left = 3800.0
+offset_top = 234.0
+offset_right = 5000.0
+offset_bottom = 240.0
+color = Color(0.35, 0.7, 0.25, 1)
+
+[node name="Platform1" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="Platform1Shape" type="CollisionShape2D" parent="Platform1"]
+position = Vector2(500, 170)
+shape = SubResource("platform_small")
+
+[node name="Platform1Sprite" type="ColorRect" parent="Platform1"]
+offset_left = 404.0
+offset_top = 162.0
+offset_right = 596.0
+offset_bottom = 174.0
+color = Color(0.55, 0.27, 0.07, 1)
+
+[node name="Platform1Grass" type="ColorRect" parent="Platform1"]
+offset_left = 404.0
+offset_top = 158.0
+offset_right = 596.0
+offset_bottom = 164.0
+color = Color(0.35, 0.7, 0.25, 1)
+
+[node name="Platform2" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="Platform2Shape" type="CollisionShape2D" parent="Platform2"]
+position = Vector2(900, 140)
+shape = SubResource("platform_small")
+
+[node name="Platform2Sprite" type="ColorRect" parent="Platform2"]
+offset_left = 804.0
+offset_top = 132.0
+offset_right = 996.0
+offset_bottom = 144.0
+color = Color(0.55, 0.27, 0.07, 1)
+
+[node name="Platform2Grass" type="ColorRect" parent="Platform2"]
+offset_left = 804.0
+offset_top = 128.0
+offset_right = 996.0
+offset_bottom = 134.0
+color = Color(0.35, 0.7, 0.25, 1)
+
+[node name="Platform3" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="Platform3Shape" type="CollisionShape2D" parent="Platform3"]
+position = Vector2(1600, 160)
+shape = SubResource("platform_med")
+
+[node name="Platform3Sprite" type="ColorRect" parent="Platform3"]
+offset_left = 1472.0
+offset_top = 152.0
+offset_right = 1728.0
+offset_bottom = 164.0
+color = Color(0.55, 0.27, 0.07, 1)
+
+[node name="Platform3Grass" type="ColorRect" parent="Platform3"]
+offset_left = 1472.0
+offset_top = 148.0
+offset_right = 1728.0
+offset_bottom = 154.0
+color = Color(0.35, 0.7, 0.25, 1)
+
+[node name="Platform4" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="Platform4Shape" type="CollisionShape2D" parent="Platform4"]
+position = Vector2(2200, 130)
+shape = SubResource("platform_small")
+
+[node name="Platform4Sprite" type="ColorRect" parent="Platform4"]
+offset_left = 2104.0
+offset_top = 122.0
+offset_right = 2296.0
+offset_bottom = 134.0
+color = Color(0.55, 0.27, 0.07, 1)
+
+[node name="Platform4Grass" type="ColorRect" parent="Platform4"]
+offset_left = 2104.0
+offset_top = 118.0
+offset_right = 2296.0
+offset_bottom = 124.0
+color = Color(0.35, 0.7, 0.25, 1)
+
+[node name="Goomba1" parent="." instance=ExtResource("2_goomba")]
+position = Vector2(400, 234)
+
+[node name="Goomba2" parent="." instance=ExtResource("2_goomba")]
+position = Vector2(800, 234)
+
+[node name="Goomba3" parent="." instance=ExtResource("2_goomba")]
+position = Vector2(1400, 234)
+
+[node name="Goomba4" parent="." instance=ExtResource("2_goomba")]
+position = Vector2(2000, 234)
+
+[node name="Koopa1" parent="." instance=ExtResource("3_koopa")]
+position = Vector2(1200, 234)
+
+[node name="Koopa2" parent="." instance=ExtResource("3_koopa")]
+position = Vector2(2500, 234)
+
+[node name="Coin1" parent="." instance=ExtResource("4_coin")]
+position = Vector2(300, 200)
+
+[node name="Coin2" parent="." instance=ExtResource("4_coin")]
+position = Vector2(340, 200)
+
+[node name="Coin3" parent="." instance=ExtResource("4_coin")]
+position = Vector2(380, 200)
+
+[node name="Coin4" parent="." instance=ExtResource("4_coin")]
+position = Vector2(500, 140)
+
+[node name="Coin5" parent="." instance=ExtResource("4_coin")]
+position = Vector2(540, 140)
+
+[node name="Coin6" parent="." instance=ExtResource("4_coin")]
+position = Vector2(900, 110)
+
+[node name="Coin7" parent="." instance=ExtResource("4_coin")]
+position = Vector2(940, 110)
+
+[node name="Coin8" parent="." instance=ExtResource("4_coin")]
+position = Vector2(1600, 130)
+
+[node name="Coin9" parent="." instance=ExtResource("4_coin")]
+position = Vector2(1640, 130)
+
+[node name="Coin10" parent="." instance=ExtResource("4_coin")]
+position = Vector2(1680, 130)
+
+[node name="Coin11" parent="." instance=ExtResource("4_coin")]
+position = Vector2(2200, 100)
+
+[node name="Coin12" parent="." instance=ExtResource("4_coin")]
+position = Vector2(2240, 100)
+
+[node name="KillZone" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="KillShape" type="CollisionShape2D" parent="KillZone"]
+position = Vector2(3000, 350)
+shape = SubResource("killzone_shape")
+
+[node name="KillZoneScript" type="Node" parent="KillZone"]
+script = SubResource("killzone_gd")
+
+[sub_resource type="GDScript" id="killzone_gd"]
+script/source = "extends Node
+
+func _ready() -> void:
+	get_parent().body_entered.connect(_on_body_entered)
+
+func _on_body_entered(body: Node2D) -> void:
+	if body.has_method(\"kill\"):
+		body.kill()
+"

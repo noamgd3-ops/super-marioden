@@ -1,0 +1,2 @@
+json_key_file("")  # Loaded via env: SUPPLY_JSON_KEY_DATA
+package_name("com.marioden.supermarioden")

@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3 uid="uid://marioden_koopa"]
+
+[ext_resource type="Script" path="res://scripts/enemies/koopa.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/koopa_frames.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="koopa_col"]
+size = Vector2(28, 28)
+
+[node name="Koopa" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("koopa_col")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -16)
+sprite_frames = ExtResource("2_frames")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="EdgeDetectLeft" type="RayCast2D" parent="."]
+position = Vector2(-16, 0)
+target_position = Vector2(0, 16)
+collision_mask = 2
+
+[node name="EdgeDetectRight" type="RayCast2D" parent="."]
+position = Vector2(16, 0)
+target_position = Vector2(0, 16)
+collision_mask = 2

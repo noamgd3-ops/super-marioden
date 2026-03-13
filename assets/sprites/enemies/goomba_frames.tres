@@ -1,0 +1,23 @@
+[gd_resource type="SpriteFrames" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/goomba_walk.png" id="1_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/goomba_squished.png" id="2_squished"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_walk")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_squished")
+}],
+"loop": false,
+"name": &"squished",
+"speed": 5.0
+}]

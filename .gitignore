@@ -1,0 +1,26 @@
+# Godot
+.godot/
+*.import
+exports/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets — NEVER commit
+*.keystore
+*.jks
+google-play-key.json
+.env
+
+# Playwright automation
+automation/.playwright-profile/
+automation/screenshots/
+automation/node_modules/
+
+# Fastlane artifacts
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/

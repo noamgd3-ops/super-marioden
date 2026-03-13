@@ -1,0 +1,62 @@
+[gd_resource type="SpriteFrames" load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/player/idle.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/walk1.png" id="2_walk1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/walk2.png" id="3_walk2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/jump.png" id="4_jump"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/duck.png" id="5_duck"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/climb1.png" id="6_climb"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_walk1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_walk2")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_jump")
+}],
+"loop": false,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_duck")
+}],
+"loop": false,
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_duck")
+}],
+"loop": false,
+"name": &"die",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_climb")
+}],
+"loop": false,
+"name": &"wall_slide",
+"speed": 5.0
+}]

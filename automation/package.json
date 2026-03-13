@@ -1,0 +1,25 @@
+{
+  "name": "automation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "setup": "npx tsx google-play-setup.ts",
+    "setup:create": "npx tsx google-play-setup.ts --step create-app",
+    "setup:listing": "npx tsx google-play-setup.ts --step store-listing",
+    "setup:upload": "npx tsx google-play-setup.ts --step upload-aab",
+    "setup:safety": "npx tsx google-play-setup.ts --step data-safety",
+    "setup:privacy": "npx tsx google-play-setup.ts --step privacy-policy",
+    "setup:rating": "npx tsx google-play-setup.ts --step content-rating",
+    "setup:target": "npx tsx google-play-setup.ts --step target-pricing"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@playwright/test": "^1.58.2",
+    "playwright": "^1.58.2",
+    "tsx": "^4.21.0"
+  }
+}

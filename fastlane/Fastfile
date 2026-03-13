@@ -1,0 +1,39 @@
+default_platform(:android)
+
+platform :android do
+  desc "Deploy to Google Play internal track"
+  lane :deploy do
+    upload_to_play_store(
+      package_name: "com.marioden.supermarioden",
+      track: "internal",
+      aab: "../artifacts/android/SuperMarioden.aab",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      json_key_data: ENV["SUPPLY_JSON_KEY_DATA"]
+    )
+  end
+
+  desc "Promote internal → production"
+  lane :promote do
+    upload_to_play_store(
+      package_name: "com.marioden.supermarioden",
+      track: "internal",
+      track_promote_to: "production",
+      json_key_data: ENV["SUPPLY_JSON_KEY_DATA"]
+    )
+  end
+end
+
+platform :ios do
+  desc "Submit to App Store Connect"
+  lane :deploy do
+    deliver(
+      ipa: "../artifacts/ios/SuperMarioden.ipa",
+      skip_metadata: true,
+      skip_screenshots: true,
+      submit_for_review: false,
+      automatic_release: false
+    )
+  end
+end

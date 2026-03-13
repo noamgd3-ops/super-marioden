@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3 uid="uid://marioden_coin"]
+
+[ext_resource type="Script" path="res://scripts/pickups/coin.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/pickups/coin_frames.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="coin_col"]
+size = Vector2(20, 20)
+
+[node name="Coin" type="Area2D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_frames")
+animation = &"default"
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("coin_col")

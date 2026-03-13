@@ -1,0 +1,31 @@
+[gd_resource type="SpriteFrames" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/koopa_walk.png" id="1_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/koopa_shell.png" id="2_shell"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_walk")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_shell")
+}],
+"loop": false,
+"name": &"shell_idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_shell")
+}],
+"loop": true,
+"name": &"shell_spin",
+"speed": 12.0
+}]

@@ -1,0 +1,55 @@
+[gd_scene load_steps=5 format=3 uid="uid://marioden_player"]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/player/player_frames.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="player_col"]
+size = Vector2(14, 28)
+
+[sub_resource type="RectangleShape2D" id="stomp_col"]
+size = Vector2(12, 6)
+
+[sub_resource type="RectangleShape2D" id="hurt_col"]
+size = Vector2(10, 22)
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("player_col")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -16)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="StompDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+
+[node name="StompShape" type="CollisionShape2D" parent="StompDetector"]
+position = Vector2(0, 2)
+shape = SubResource("stomp_col")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -14)
+shape = SubResource("hurt_col")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -30)
+zoom = Vector2(3, 3)
+limit_left = 0
+limit_bottom = 270
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+drag_horizontal_enabled = true
+drag_left_margin = 0.3
+drag_right_margin = 0.3
